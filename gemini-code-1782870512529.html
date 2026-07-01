@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>¿Quién Quiere Ser Millonario APS? - MMSS</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+            background-color: #060b24;
+            color: #ffffff;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .game-layout {
+            display: flex;
+            gap: 20px;
+            max-width: 1050px;
+            width: 100%;
+        }
+        .game-container {
+            background-color: #091136;
+            border: 3px solid #d4af37;
+            border-radius: 20px;
+            box-shadow: 0 0 30px rgba(212, 175, 55, 0.2);
+            flex: 1;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+        }
+        
+        /* Escalera de Premios Lateral */
+        .money-ladder {
+            width: 260px;
+            background-color: #0d1747;
+            border: 2px solid #d4af37;
+            border-radius: 15px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column-reverse;
+            justify-content: space-between;
+        }
+        .ladder-step {
+            display: flex;
+            justify-content: space-between;
+            padding: 5px 12px;
+            border-radius: 5px;
+            font-size: 13px;
+            font-weight: bold;
+            color: #a0aec0;
+            border: 1px solid transparent;
+        }
+        .ladder-step.active {
+            background-color: #d4af37;
+            color: #000000;
+            border-color: #ffffff;
+            box-shadow: 0 0 10px #d4af37;
+        }
+        .ladder-step.milestone {
+            color: #38bdf8;
+        }
+        .ladder-step.active.milestone {
+            color: #000000;
+        }
+
+        h1 { color: #d4af37; margin: 0 0 5px 0; font-size: 26px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; text-shadow: 0 0 10px rgba(212,175,55,0.4); }
+        h3 { color: #94a3b8; margin: 0 0 20px 0; font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 2px; }
+        
+        /* HUD */
+        .hud {
+            display: flex;
+            justify-content: space-between;
+            background-color: #030712;
+            padding: 12px 20px;
+            border-radius: 30px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            font-weight: bold;
+            border: 2px solid #d4af37;
+        }
+        .lives { color: #ef4444; letter-spacing: 2px; }
+        .score { color: #d4af37; }
+
+        /* Barra de Tiempo Estilo Millonario (45 Segundos) */
+        .timer-container {
+            width: 100%;
+            background-color: #1e293b;
+            height: 16px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            overflow: hidden;
+            border: 1px solid #d4af37;
+        }
+        .timer-bar {
+            width: 100%;
+            height: 100%;
+            background-color: #10b981;
+            transition: width 1s linear, background-color 0.5s;
+        }
+
+        /* Caja de Pregunta */
+        .case-card {
+            background-color: #0d1747;
+            border: 2px solid #38bdf8;
+            border-radius: 20px;
+            padding: 25px;
+            text-align: left;
+            margin-bottom: 25px;
+            font-size: 16px;
+            line-height: 1.6;
+            border-left: 6px solid #d4af37;
+        }
+        
+        .modifier-badge {
+            background-color: #f59e0b;
+            color: #000;
+            font-weight: bold;
+            padding: 6px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+            font-size: 13px;
+            display: none;
+            text-transform: uppercase;
+        }
+
+        /* Opciones en 4 Alternativas */
+        .options-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+        button.option-btn {
+            background-color: #0d1747;
+            color: #ffffff;
+            border: 2px solid #38bdf8;
+            border-radius: 30px;
+            padding: 14px 20px;
+            cursor: pointer;
+            font-size: 14px;
+            font-family: inherit;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            text-align: left;
+            line-height: 1.4;
+        }
+        button.option-btn:hover:not(:disabled) { 
+            background-color: #d4af37; 
+            border-color: #ffffff;
+            color: #000000;
+            font-weight: bold;
+            transform: scale(1.01);
+        }
+        button.option-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+        
+        /* Retroalimentación */
+        .feedback {
+            margin-top: 20px;
+            font-weight: 600;
+            padding: 18px;
+            border-radius: 12px;
+            display: none;
+            text-align: left;
+            font-size: 15px;
+            line-height: 1.5;
+            border: 2px solid;
+        }
+        .correct { background-color: #065f46; color: #ecfdf5; border-color: #10b981; }
+        .incorrect { background-color: #991b1b; color: #fef2f2; border-color: #ef4444; }
+        
+        #next-btn { 
+            background-color: #d4af37; 
+            color: #000000;
+            border-color: #ffffff;
+            margin-top: 20px; 
+            display: none; 
+            width: 100%; 
+            text-align: center; 
+            font-weight: bold; 
+            font-size: 16px;
+            text-transform: uppercase;
+            border-radius: 30px;
+            padding: 15px;
+            cursor: pointer;
+        }
+        #next-btn:hover { background-color: #bfa030; }
+
+        /* MODAL DE EVENTOS COMODÍN */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0, 0, 0, 0.9);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            display: none;
+        }
+        .modal-content {
+            background-color: #0d1747;
+            border: 4px solid #d4af37;
+            padding: 35px;
+            border-radius: 20px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 0 40px rgba(212,175,55,0.5);
+            animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        @keyframes popIn { from { transform: scale(0.7); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        .modal-content h2 { color: #d4af37; font-size: 26px; margin-top: 0; text-transform: uppercase; }
+        .modal-content p { font-size: 16px; line-height: 1.6; color: #e2e8f0; margin-bottom: 25px; }
+        .modal-btn {
+            background-color: #d4af37; color: #000; font-weight: bold;
+            padding: 14px 30px; border-radius: 30px; border: none; text-align: center;
+            width: auto; cursor: pointer; text-transform: uppercase; font-size: 14px;
+        }
+        .modal-btn:hover { background-color: #bfa030; }
+
+        @media (max-width: 800px) {
+            .game-layout { flex-direction: column; }
+            .money-ladder { width: 100%; flex-direction: row; flex-wrap: wrap; gap: 5px; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="event-modal" class="modal-overlay">
+    <div class="modal-content">
+        <h2 id="event-title">🚨 COMODÍN SORPRESA</h2>
+        <p id="event-desc">Cargando condiciones especiales...</p>
+        <button class="modal-btn" onclick="closeEventModal()">¡ACEPTAR DESAFÍO! 📞</button>
+    </div>
+</div>
+
+<div class="game-layout">
+    <div class="game-container">
+        <h1>¿QUIÊN QUIERE SER MILLONARIO?</h1>
+        <h3>Especialidad: Consultorio de Extremidad Superior 🩺</h3>
+        
+        <div class="hud">
+            <div>REPUTACIÓN CLÍNICA: <span id="lives" class="lives">Cargando...</span></div>
+            <div>POZO ACUMULADO: <span id="score" class="score">$0</span></div>
+        </div>
+
+        <div class="timer-container">
+            <div id="timer-bar" class="timer-bar"></div>
+        </div>
+        
+        <div id="modifier-badge" class="modifier-badge">Modificador activo</div>
+
+        <div id="game-box">
+            <div class="case-card" id="case-text">Sintonizando ficha clínica...</div>
+            <p style="text-align: left; font-size: 13px; color: #94a3b8; margin-left: 10px; margin-bottom: 8px;"><strong>ELIJA LA CONDUCTA BASADA EN EL SEMINARIO:</strong></p>
+            <div class="options-container" id="options"></div>
+            <div id="feedback" class="feedback"></div>
+            <button id="next-btn" onclick="nextCase()">REVISAR Y AVANZAR EN LA ESCALERA ➡️</button>
+        </div>
+    </div>
+
+    <div class="money-ladder" id="ladder">
+        </div>
+</div>
+
+<script>
+    const prizeMoney = [
+        "100 Enyesados", "200 Vendajes", "300 Cabestrillos", "500 Paracetamoles", "1.000 Licencias",
+        "2.000 Derivaciones", "4.000 Ecografías", "8.000 Infiltraciones", "16.000 Radiografías", "32.000 Resonancias",
+        "64.000 Pabellones", "125.000 Fisioterapias", "250.000 Órtesis", "500.000 Neurobiologías", "1.000.000 Fonasa Puntos"
+    ];
+
+    const cases = [
+        {
+            text: "🚨 CASO 1: Paciente de 42 años despierta en las noches por dolor y parestesias en pulgar, índice y dedo medio de la mano derecha. Al examen físico usted nota una marcada hipoestesia localizada sobre la eminencia tenar. Según la anatomía clínica del seminario, ¿dónde se encuentra el sitio de la lesión?",
+            options: [
+                { text: "A) Estrictamente confinado dentro del espacio del túnel carpiano.", correct: false, comment: "❌ ¡INCORRECTO! La sensibilidad de la eminencia tenar depende del ramo cutáneo palmar del mediano, el cual nace ANTES de entrar al túnel carpiano. Por ende, la lesión es proximal." },
+                { text: "B) En el trayecto del nervio mediano proximal al túnel carpiano.", correct: true, comment: "✨ ¡CORRECTO! Si la eminencia tenar está hipoestésica, la compresión es proximal al túnel, ya que el ramo cutáneo palmar se origina antes de cruzar el ligamento transverso." },
+                { text: "C) En el espesor del ligamento transverso del carpo por atrapamiento focal.", correct: false, comment: "❌ ¡INCORRECTO! Una compresión exclusiva bajo el ligamento transverso respeta la sensibilidad de la eminencia tenar." },
+                { text: "D) En el territorio terminal profundo dependiente del nervio ulnar.", correct: false, comment: "❌ ¡ERROR ANATÓMICO! La eminencia tenar y esos tres dedos corresponden semiológicamente al territorio del nervio mediano." }
+            ]
+        },
+        {
+            text: "🚨 CASO 2: Se confirma el diagnóstico de Síndrome de Túnel Carpiano (STC) leve a moderado en una cajera de supermercado. Basado estrictamente en las recomendaciones del documento, ¿cuál es la conducta terapéutica inicial de primera línea?",
+            options: [
+                { text: "A) Iniciar tratamiento farmacológico analgésico potente combinando AINEs con Vitamina B6.", correct: false, comment: "❌ ¡MAL! El seminario es explícito: 'No son útiles los AINES, diuréticos y vitamina B6' en el manejo del Túnel Carpiano. ¡No pierdas reputación!" },
+                { text: "B) Realizar una infiltración local inmediata en el box con corticoides de depósito.", correct: false, comment: "❌ ¡INCORRECTO! La infiltración local es efectiva, pero se describe como una alternativa de segunda línea o ante falla de medidas iniciales." },
+                { text: "C) Indicar uso de órtesis/férulas nocturnas en posición neutra.", correct: true, comment: "✨ ¡EXCELENTE! El reposo nocturno con férula neutra es la primera línea de manejo conservador descrita para el STC leve-moderado." },
+                { text: "D) Derivar de manera prioritaria al policlínico de traumatología para descompresión quirúrgica.", correct: false, comment: "❌ ¡INCORRECTO! La cirugía se reserva de entrada para casos clasificados como severos o con déficit motor avanzado." }
+            ]
+        },
+        {
+            text: "🚨 CASO 3: Usted solicita una Ecografía de partes blandas para evaluar una sospecha de STC. Según el cuadro de estudios complementarios del texto, ¿cuál es el punto de corte exacto para el área de sección transversal del nervio mediano que correlaciona con síntomas y severidad?",
+            options: [
+                { text: "A) Mayor o igual a 5 mm².", correct: false, comment: "❌ ¡INCORRECTO! 5 mm² es un rango completamente normal para el diámetro del nervio mediano en la muñeca." },
+                { text: "B) Mayor o igual a 7 mm².", correct: false, comment: "❌ ¡INCORRECTO! Está bajo el umbral patológico definitivo determinado en los estudios del seminario." },
+                { text: "C) Mayor o igual a 9 mm².", correct: true, comment: "✨ ¡SOBERBIO! El documento estipula que un área de sección transversal ≥ 9 mm² confirma la correlación patológica y ecográfica de STC." },
+                { text: "D) Mayor o igual a 15 mm².", correct: false, comment: "❌ ¡INCORRECTO! Ese valor ya denota una patología extremadamente severa, pero el punto de corte inicial es sustancialmente menor." }
+            ]
+        },
+        {
+            text: "🚨 CASO 4: Un varón de 52 años consulta por hombro doloroso insidioso. Al examen físico usted detecta una rigidez global homogénea, con una limitación severa de los rangos de movimiento tanto ACTIVOS como PASIVOS, destacando una pérdida de la rotación externa <50%. ¿Cuál es el diagnóstico?",
+            options: [
+                { text: "A) Trastorno del manguito rotador con tendinopatía del supraespinoso.", correct: false, comment: "❌ ¡MAL! En los trastornos del manguito rotador (85% de los casos), la movilidad PASIVA se encuentra típicamente CONSERVADA. Aquí está alterada." },
+                { text: "B) Capsulitis adhesiva (patología de la articulación glenohumeral).", correct: true, comment: "✨ ¡IMPECABLE! La restricción global pasiva y activa combinada con una pérdida severa de la rotación externa define patognomónicamente a la Capsulitis Adhesiva." },
+                { text: "C) Síndrome de pinzamiento subacromial mecánico en Fase I.", correct: false, comment: "❌ ¡INCORRECTO! El pinzamiento bloquea arcos móviles específicos activos, pero no congela la movilidad pasiva total de la articulación." },
+                { text: "D) Tendinitis calcificante aislada de la porción larga del bíceps.", correct: false, comment: "❌ ¡INCORRECTO! La tendinopatía bicipital altera la flexión resistida anterior, no genera una rigidez capsular global pasiva." }
+            ]
+        },
+        {
+            text: "🚨 CASO 5: Durante la evaluación de un hombro doloroso en el box de APS, ¿cuál de los siguientes signos o escenarios clínicos representa una Bandera Roja (Red Flag) que exige desviar la conducta conservadora habitual?",
+            options: [
+                { text: "A) Presencia de un arco doloroso positivo entre los 70° y 120° de abducción activa.", correct: false, comment: "❌ ¡INCORRECTO! El arco doloroso es un signo clásico y esperado de patología del manguito rotador, no una señal de alarma catastrófica." },
+                { text: "B) Dolor sordo que aumenta significativamente durante la jornada laboral repetitiva.", correct: false, comment: "❌ ¡INCORRECTO! Esto orienta a un factor mecánico/ergonómico de sobreuso, el cual se aborda inicialmente de forma conservadora." },
+                { text: "C) Test de Drop Arm (brazo caído) marcadamente positivo.", correct: true, comment: "✨ ¡EXCELENTE CRITERIO! El Drop Arm (+) denota sospecha de rotura completa aguda traumática, catalogada como Bandera Roja por el documento." },
+                { text: "D) Antecedente de diabetes mellitus tipo 2 compensada con fármacos orales.", correct: false, comment: "❌ ¡INCORRECTO! La diabetes es un factor epidemiológico de riesgo (especialmente para capsulitis), pero no es una bandera roja de derivación urgente." }
+            ]
+        },
+        {
+            text: "🚨 CASO 6: Una paciente de 58 años con antecedentes de STC severo refiere que de forma abrupta 'ya casi no siente dolor', pero usted constata una evidente atrofia de la eminencia tenar y el signo de la pinza motoramente nulo. ¿Cuál es el significado clínico de este cambio?",
+            options: [
+                { text: "A) El nervio mediano logró desinflamarse de manera espontánea en el túnel.", correct: false, comment: "❌ ¡GRAVE ERROR CLÍNICO! La desaparición del dolor en un cuadro crónico avanzado no es mejoría, es muerte de fibras sensitivas por denervación." },
+                { text: "B) Se trata de un signo tardío que refleja una pérdida sensitiva y daño motor permanente.", correct: true, comment: "✨ ¡CORRECTO! El cese del dolor con aumento de atrofia tenar es un signo tardío de daño axonal avanzado irreversible. Requiere derivación quirúrgica." },
+                { text: "C) El cuadro evolucionó hacia una epicondilitis lateral por compensación muscular.", correct: false, comment: "❌ ¡NADA QUE VER! No mezcles patologías del codo con el compromiso motor intrínseco de la mano dependiente del mediano." },
+                { text: "D) Es un artefacto clínico común que se soluciona duplicando la dosis de Vitamina B6.", correct: false, comment: "❌ ¡PÉSIMO! Recuerda que la vitamina B6 no tiene utilidad demostrada y aquí hay un daño motor estructural severo en curso." }
+            ]
+        },
+        {
+            text: "🚨 CASO 7: En el manejo de los trastornos crónicos del manguito rotador en la Red de Atención Primaria, ¿cuál es el criterio clínico y cronológico establecido para tramitar la derivación al especialista en traumatología?",
+            options: [
+                { text: "A) Dolor persistente de más de 2 semanas de evolución tratado únicamente con paracetamol.", correct: false, comment: "❌ ¡INCORRECTO! 2 semanas es un plazo sumamente corto para declarar el fracaso del manejo conservador en APS." },
+                { text: "B) Confirmación de sospecha clínica mediante una ecografía solicitada en la primera consulta.", correct: false, comment: "❌ ¡INCORRECTO! El seminario aclara que el uso rutinario de imágenes precoces no se recomienda en APS porque no cambia la conducta inicial." },
+                { text: "C) Dolor y discapacidad que persisten por más de 6 meses a pesar de un tratamiento conservador activo.", correct: true, comment: "✨ ¡BRUTAL! Ese es el criterio técnico exacto de derivación: Fracaso terapéutico prolongado (>6 meses) documentado en APS." },
+                { text: "D) Paciente menor de 30 años que practica deportes de lanzamiento recreacionales.", correct: false, comment: "❌ ¡INCORRECTO! La edad o el deporte no dictan la derivación automática a menos que se sospeche una bandera roja estructural." }
+            ]
+        },
+        {
+            text: "🚨 CASO 8: Estudiando la fisiopatología de la Epicondilitis Lateral (Codo de Tenista), se describe que el origen de la lesión es una hiperplasia angiofibroblástica por microtrauma. ¿Cuál es el tendón estabilizador que sufre el mayor daño?",
+            options: [
+                { text: "A) El tendón del extensor radial largo del carpo (ERLC).", correct: false, comment: "❌ ¡INCORRECTO! Aunque se inserta en la vecindad, no es el tendón que absorbe el estrés biomecánico crítico causante de la tendinosis." },
+                { text: "B) El tendón común del músculo flexor carpi radialis.", correct: false, comment: "❌ ¡ERROR ANATÓMICO! Los flexores se originan en la cara medial (epitróclea), no tienen vinculación con la epicondilitis lateral." },
+                { text: "C) El tendón del extensor radial corto del carpo (ERCC).", correct: true, comment: "✨ ¡EXCELENTE! El ERCC es el pilar patológico de la epicondilitis lateral debido a su rol clave estabilizando la muñeca." },
+                { text: "D) El tendón del supinador corto en su inserción ósea radial.", correct: false, comment: "❌ ¡INCORRECTO! El supinador corto participa en la rotación, pero el sobreuso extensor repetido degrada focalmente al ERCC." }
+            ]
+        },
+        {
+            text: "🚨 CASO 9: Un joven con epicondilitis lateral le solicita indicaciones sobre el uso correcto de su órtesis de codo (banda elástica compresiva). Según las pautas del documento, ¿dónde debe posicionarse exactamente?",
+            options: [
+                { text: "A) Dispuesta exactamente encima del epicóndilo lateral, sobre el punto de máximo dolor.", correct: false, comment: "❌ ¡MAL! Colocar la banda directamente sobre el epicóndilo aumenta la presión focal sobre el tejido inflamado, empeorando el cuadro." },
+                { text: "B) Ubicada a una distancia de 4 a 5 cm distal al epicóndilo lateral.", correct: true, comment: "✨ ¡RESPUESTA CORRECTA! Se coloca 4-5 cm distal para disipar las fuerzas de contracción muscular antes de que sobrecarguen el tendón dañado." },
+                { text: "C) Circundando de manera firme la articulación de la muñeca para bloquear la extensión.", correct: false, comment: "❌ ¡INCORRECTO! Aunque los extensores actúan en la muñeca, la órtesis específica de codo debe disipar fuerzas en el antebrazo proximal." },
+                { text: "D) En la cara medial del codo, justo sobre la inserción del tendón flexor común.", correct: false, comment: "❌ ¡ERROR DE COMPARTIMIENTO! La cara medial corresponde a la epitrocleitis, no guarda relación con el tratamiento de la lateral." }
+            ]
+        },
+        {
+            text: "🚨 CASO 10: Una mujer de 68 años consulta por dolor en la zona radial de la muñeca con aumento de volumen local y un signo de Finkelstein intensamente positivo. ¿Cuál es el diagnóstico diferencial más importante a descartar en este grupo etario mediante radiografía?",
+            options: [
+                { text: "A) Atrapamiento aislado del nervio cubital en el canal de Guyon.", correct: false, comment: "❌ ¡INCORRECTO! El canal de Guyon genera síntomas en el borde cubital de la mano (meñique), totalmente opuesto a la zona radial del pulgar." },
+                { text: "B) Rizartrosis (artrosis de la articulación trapecio-metacarpiana).", correct: true, comment: "✨ ¡BRUTAL! El documento destaca que ante sospecha de De Quervain en adultos mayores, se DEBE descartar la rizartrosis solicitando una Rx de mano." },
+                { text: "C) Síndrome de compresión del nervio interóseo posterior.", correct: false, comment: "❌ ¡INCORRECTO! Esto produce un déficit puramente motor para la extensión de los dedos, sin inflamación tenosinal radial localizada." },
+                { text: "D) Quiste sinovial oculto dependiente del espacio semilunar-piramidal.", correct: false, comment: "❌ ¡INCORRECTO! Esos quistes se ubican en el dorso o centro de la muñeca, no simulan la estenosis del primer compartimento extensor." }
+            ]
+        },
+        {
+            text: "🚨 CASO 11: Un carpintero de 48 años refiere dolor insidioso focalizado en la cara MEDIAL del codo, el cual se exacerba notablemente al realizar movimientos repetitivos de PRONACIÓN y flexión de muñeca contra resistencia. ¿Cuál es el diagnóstico?",
+            options: [
+                { text: "A) Epicondilitis Medial (Epitrocleitis) o codo de golfista.", correct: true, comment: "✨ ¡GENIAL! La cara medial del codo compromete al tendón flexor común y al pronador redondo, configurando la epitrocleitis." },
+                { text: "B) Epicondilitis Lateral o codo de tenista por sobreuso.", correct: false, comment: "❌ ¡ERROR DE COMPARTIMIENTO! La lateral compromete a los extensores en la cara externa, no a los pronoflexores en la cara medial." },
+                { text: "C) Atrapamiento del nervio radial dentro del túnel supinador.", correct: false, comment: "❌ ¡INCORRECTO! El nervio radial cruza por el aspecto anterolateral del codo, no por la región medial epitroclear." },
+                { text: "D) Bursitis olecraniana aguda por microtrauma mecánico directo.", correct: false, comment: "❌ ¡INCORRECTO! La bursitis afecta la cara posterior del codo (olécranon) generando una tumefacción visible en forma de 'huevo', no dolor medial dinámico." }
+            ]
+        },
+        {
+            text: "🚨 CASO 12: Un paciente consulta por un cuadro compatible con un 'Dedo en Gatillo' (Tenosinovitis Estenosante). Al revisar las guías terapéuticas del seminario sobre el uso de infiltraciones locales con corticoides, ¿cuál de los siguientes factores se asocia de forma directa a un mal pronóstico y fracaso de la técnica?",
+            options: [
+                { text: "A) Diabetes Mellitus insulinorrequirente.", correct: true, comment: "✨ ¡EXCELENTE! El documento lista explícitamente a la DM insulinorrequirente, el bloqueo rígido y los dedos múltiples como factores de mal pronóstico." },
+                { text: "B) Presentar un nódulo palpable que se desliza de forma indolora.", correct: false, comment: "❌ ¡INCORRECTO! El nódulo palpable es un hallazgo clínico estándar de la patología, no un criterio de refractariedad al corticoide." },
+                { text: "C) Ser un paciente joven de sexo masculino sin comorbilidades sistémicas.", correct: false, comment: "❌ ¡INCORRECTO! Las edades tempranas sí se asocian a mal pronóstico, pero combinadas con comorbilidades. El hombre joven sano suele responder bien." },
+                { text: "D) Antecedente de uso prolongado de férulas inmovilizadoras en flexión.", correct: false, comment: "❌ ¡INCORRECTO! El uso de férulas incorrectas empeora el cuadro mecánicamente, pero no está listado como factor predictor de falla en la infiltración." }
+            ]
+        },
+        {
+            text: "🚨 CASO 13: Un paciente con STC leve rechaza tajantemente usar órtesis nocturnas y exige que le recete fármacos orales. Según la evidencia y pautas descritas en el seminario, ¿cuál es la conducta farmacológica correcta en APS?",
+            options: [
+                { text: "A) Recetar AINEs potentes asociados a dosis altas de diuréticos por 14 días.", correct: false, comment: "❌ ¡PÉSIMO! El seminario es taxativo: 'No son útiles los AINES, diuréticos y vitamina B6'." },
+                { text: "B) Indicar un ciclo corto de Prednisona oral de 20 mg/día por 10 a 14 días.", correct: true, comment: "✨ ¡SÚPER! El texto avala el uso de prednisona oral corta en STC, acotando que es menos efectiva que una infiltración, pero superior a los AINEs." },
+                { text: "C) Explicar que no existe ningún fármaco sistémico descrito en la literatura científica para tratar el STC.", correct: false, comment: "❌ ¡INCORRECTO! La corticoterapia oral sí está explícitamente tabulada y descrita en el documento del seminario." },
+                { text: "D) Indicar tratamiento con pregabalina combinada obligatoriamente con Vitamina B6.", correct: false, comment: "❌ ¡INCORRECTO! La Vitamina B6 está descartada por falta de utilidad demostrada en este documento científico." }
+            ]
+        },
+        {
+            text: "🚨 CASO 14: Una paciente asiste muy molesta debido a que otro médico se negó a puncionar y aspirar un Quiste Sinovial (Ganglión) en el dorso de su muñeca. Ella le exige a usted que lo realice. ¿Qué conducta basada en la evidencia del texto debe adoptar?",
+            options: [
+                { text: "A) Acceder a puncionarlo inmediatamente, ya que la aspiración garantiza un 100% de curación definitiva.", correct: false, comment: "❌ ¡FALSO! El documento advierte que la aspiración tiene una altísima tasa de recidiva (reaparición) situada entre el 50% y el 80%." },
+                { text: "B) Educar a la paciente explicando que el 50% remite solo y que la aspiración tiene una tasa de recidiva del 50-80%.", correct: true, comment: "✨ ¡EXCELENTE MANEJO! Contener las expectativas informando que la mitad sana sola y que pincharlo tiene alta tasa de reaparición es la conducta en APS." },
+                { text: "C) Derivarla de urgencia a cirugía abierta puesto que la intervención quirúrgica posee un 0% de recidiva.", correct: false, comment: "❌ ¡FALSO! Incluso la excisión quirúrgica mantiene un porcentaje de recidiva que oscila entre el 1% y el 40% según las tablas del documento." },
+                { text: "D) Clasificar el quiste como un tumor maligno e iniciar protocolo de urgencia oncológica.", correct: false, comment: "❌ ¡INCORRECTO! Son tumoraciones benignas de contenido sinovial que jamás sufren transformación o degeneración neoplásica." }
+            ]
+        },
+        {
+            text: "🚨 CASO 15: Le reportan el informe de una Ecografía de partes blandas de hombro de un paciente con sospecha de tendinopatía. El radiólogo describe cambios degenerativos leves en el supraespinoso sin roturas. ¿Cómo altera esto el manejo inicial en APS?",
+            options: [
+                { text: "A) Se debe suspender el manejo conservador y derivar inmediatamente a traumatología.", correct: false, comment: "❌ ¡INCORRECTO! Los cambios degenerativos sin rotura son el escenario ideal para continuar y consolidar el tratamiento conservador en APS." },
+                { text: "B) Modifica el pilar analgésico, obligando a usar corticoides sistémicos orales por un mes.", correct: false, comment: "❌ ¡INCORRECTO! En patología de manguito rotador no se usan corticoides sistémicos de rutina; se prefiere analgésica simple y kinesiología." },
+                { text: "C) No modifica la conducta inicial; se mantiene el pilar conservador con educación, analgesia y kinesiología.", correct: true, comment: "✨ ¡BRITANTE CIERRE! Las imágenes no modifican el manejo conservador inicial en APS (Fase 1: control del dolor; Fase 2: kinesiología). Completaste el juego." },
+                { text: "D) Exige solicitar una Resonancia Magnética de hombro de forma obligatoria antes de mandar a kinesiología.", correct: false, comment: "❌ ¡INCORRECTO! La RM no es un estudio de rutina en APS para tendinopatías mecánicas simples sin sospecha de banderas rojas." }
+            ]
+        }
+    ];
+
+    let currentCaseIndex = 0;
+    let scoreText = "$0";
+    let lives = 3;
+    let timerInterval;
+    let timeLeft = 45; // NUEVA REGLA: 45 Segundos
+    const maxTime = 45; 
+    let currentEvent = null;
+
+    // Distribución de Comodines Sorpresa Fijos
+    const eventTriggers = {
+        3: { title: "☕ ¡COMODÍN: CAFECITO EN EL ESTAR!", desc: "La enfermera coordinadora te regala un café cargado por tu excelente ritmo atendiendo. ¡Recuperas 1 punto de Reputación de Box (🩺) inmediatamente!", type: "heal" },
+        6: { title: "💎 ¡COMODÍN: PACIENTE DEL ALCALDE!", desc: "¡ATENCIÓN! El paciente en el box es una autoridad comunal. El caso pasa a ser de RIESGO CRÍTICO (Doble o Nada): Si aciertas subes 2 peldaños de golpe, pero si fallas perderás 2 vidas del tirón.", type: "double" },
+        10: { title: "⚡ ¡COMODÍN: LLAMADO DE URGENCIA!", desc: "¡Pánico en la Urgencia! Se cayó el sistema de fichas Rayen. Para este paciente el tiempo límite se reduce críticamente a solo 20 SEGUNDOS. Si respondes bien, ¡saltas un peldaño extra!", type: "frenzy" },
+        13: { title: "📞 ¡COMODÍN: WHATSAPP AL ESPECIALISTA!", desc: "Logras comunicarte con el traumatólogo jefe del hospital base. ¡Te sopla el caso eliminando automáticamente una de las 3 alternativas incorrectas de la pantalla!", type: "hint" }
+    };
+
+    function buildLadder() {
+        const ladderDiv = document.getElementById('ladder');
+        ladderDiv.innerHTML = '';
+        prizeMoney.forEach((money, idx) => {
+            const step = document.createElement('div');
+            step.className = 'ladder-step';
+            if (idx === currentCaseIndex) step.className += ' active';
+            if (idx === 4 || idx === 9 || idx === 14) step.className += ' milestone'; // Zonas seguras clásicas
+            
+            step.innerHTML = `<span>${idx + 1}</span> <span>${money}</span>`;
+            ladderDiv.appendChild(step);
+        });
+    }
+
+    function updateHUD() {
+        let livesText = "";
+        for(let i=0; i<3; i++) {
+            livesText += (i < lives) ? "🩺 " : "💀 ";
+        }
+        document.getElementById('lives').innerText = livesText;
+        document.getElementById('score').innerText = currentCaseIndex === 0 ? "$0" : prizeMoney[currentCaseIndex - 1];
+        buildLadder();
+    }
+
+    function startTimer() {
+        let activeMaxTime = currentEvent === 'frenzy' ? 20 : maxTime; // El evento frenzy baja a 20 seg
+        timeLeft = activeMaxTime;
+        const bar = document.getElementById('timer-bar');
+        bar.style.width = "100%";
+        bar.style.backgroundColor = "#10b981";
+        
+        clearInterval(timerInterval);
+        timerInterval = setInterval(() => {
+            timeLeft--;
+            let percent = (timeLeft / activeMaxTime) * 100;
+            bar.style.width = percent + "%";
+
+            if (timeLeft <= 15) {
+                bar.style.backgroundColor = "#ef4444";
+            }
+
+            if (timeLeft <= 0) {
+                clearInterval(timerInterval);
+                triggerTimeout();
+            }
+        }, 1000);
+    }
+
+    function loadCase() {
+        updateHUD();
+        if (lives <= 0) {
+            triggerGameOver(false);
+            return;
+        }
+
+        currentEvent = null;
+        document.getElementById('modifier-badge').style.display = "none";
+
+        if (eventTriggers[currentCaseIndex]) {
+            triggerEventModal(eventTriggers[currentCaseIndex]);
+            return;
+        }
+
+        renderCurrentCase();
+    }
+
+    function triggerEventModal(evt) {
+        clearInterval(timerInterval);
+        document.getElementById('event-title').innerText = evt.title;
+        document.getElementById('event-desc').innerText = evt.desc;
+        
+        if(evt.type === "heal") {
+            if(lives < 3) lives++;
+            updateHUD();
+        }
+        currentEvent = evt.type;
+        document.getElementById('event-modal').style.display = "flex";
+    }
+
+    function closeEventModal() {
+        document.getElementById('event-modal').style.display = "none";
+        
+        const badge = document.getElementById('modifier-badge');
+        if (currentEvent === 'double') {
+            badge.innerText = "⚠️ MODIFICADOR ACTIVADO: ¡RIESGO DOBLE O NADA DE PELDAÑO!";
+            badge.style.display = "block";
+        } else if (currentEvent === 'frenzy') {
+            badge.innerText = "⚡ MODO FRENESÍ ACTIVADO: ¡SÓLO 20 SEGUNDOS CRÍTICOS!";
+            badge.style.display = "block";
+        } else if (currentEvent === 'hint') {
+            badge.innerText = "📞 ASISTENCIA ACTIVA: EL TRAUMATÓLOGO EXCLUYÓ UNA ALTERNATIVA";
+            badge.style.display = "block";
+        }
+
+        renderCurrentCase();
+    }
+
+    function renderCurrentCase() {
+        const currentCase = cases[currentCaseIndex];
+        document.getElementById('case-text').innerText = currentCase.text;
+        const optionsContainer = document.getElementById('options');
+        optionsContainer.innerHTML = '';
+        
+        document.getElementById('feedback').style.display = 'none';
+        document.getElementById('next-btn').style.display = 'none';
+
+        let hintTriggered = false;
+
+        currentCase.options.forEach((option) => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerText = option.text;
+            btn.onclick = () => checkAnswer(option);
+            
+            // Si el comodín de la llamada está activo, deshabilitamos la primera opción incorrecta que encontremos
+            if (currentEvent === 'hint' && !option.correct && !hintTriggered) {
+                btn.disabled = true;
+                btn.innerText = "❌ [ELIMINADA POR EL COMODÍN EN LÍNEA]";
+                btn.style.opacity = "0.2";
+                hintTriggered = true;
+            }
+
+            optionsContainer.appendChild(btn);
+        });
+
+        startTimer();
+    }
+
+    function checkAnswer(option) {
+        clearInterval(timerInterval); 
+        const feedbackDiv = document.getElementById('feedback');
+        const buttons = document.querySelectorAll('#options button');
+        
+        buttons.forEach(btn => btn.disabled = true);
+        feedbackDiv.style.display = 'block';
+        feedbackDiv.innerText = option.comment;
+
+        if (option.correct) {
+            feedbackDiv.className = 'feedback correct';
+            if (currentEvent === 'double' || currentEvent === 'frenzy') {
+                currentCaseIndex++; // Salta un escalón extra de premio por responder bien bajo modificador
+            }
+        } else {
+            feedbackDiv.className = 'feedback incorrect';
+            if (currentEvent === 'double') {
+                lives -= 2;
+            } else {
+                lives--;
+            }
+        }
+        
+        updateHUD();
+
+        if (lives <= 0) {
+            setTimeout(() => { triggerGameOver(false); }, 2500);
+        } else {
+            document.getElementById('next-btn').style.display = 'block';
+        }
+    }
+
+    function triggerTimeout() {
+        const feedbackDiv = document.getElementById('feedback');
+        document.querySelectorAll('#options button').forEach(btn => btn.disabled = true);
+        
+        feedbackDiv.style.display = 'block';
+        feedbackDiv.className = 'feedback incorrect';
+        feedbackDiv.innerText = "⏱️ ¡TIEMPO AGOTADO! Se agotaron los 45 segundos reglamentarios. El paciente se cansó de esperar en el box y puso un reclamo formal en la OIRS. ¡Pierdes 1 vida de reputación!";
+        
+        lives--;
+        updateHUD();
+
+        if (lives <= 0) {
+            setTimeout(() => { triggerGameOver(false); }, 2500);
+        } else {
+            document.getElementById('next-btn').style.display = 'block';
+        }
+    }
+
+    function nextCase() {
+        currentCaseIndex++;
+        delete eventTriggers[currentCaseIndex - 1]; // Asegurar que el gatillo no se repita
+
+        if (currentCaseIndex < cases.length && lives > 0) {
+            loadCase();
+        } else {
+            triggerGameOver(true);
+        }
+    }
+
+    function triggerGameOver(victory) {
+        clearInterval(timerInterval);
+        const box = document.getElementById('game-box');
+        document.getElementById('modifier-badge').style.display = "none";
+        
+        if (!victory || lives <= 0) {
+            box.innerHTML = `
+                <h2 style="color:#ef4444; font-size:30px; font-weight:800; margin-bottom:15px;">💥 FIN DEL JUEGO 💥</h2>
+                <p style="font-size:16px;">Has acumulado 3 negligencias graves o pérdidas de tiempo en la guardia.</p>
+                <p style="font-size:18px; color:#d4af37;"><strong>Consecuencia:</strong> Te retiras del programa con un sumario administrativo.</p>
+                <button onclick="location.reload()" style="text-align:center; width:100%; font-weight:bold; background-color:#ef4444; border:2px solid #fff; color:#fff; border-radius:30px; padding:15px; cursor:pointer;">VOLVER A INTENTAR LA ESCALERA 🔄</button>
+            `;
+        } else {
+            box.innerHTML = `
+                <h2 style="color:#d4af37; font-size:32px; font-weight:800; margin-bottom:15px;">🏆 ¡EL GRAN GANADOR MILLONARIO! 🏆</h2>
+                <p style="font-size:16px;">¡Histórico! Has respondido correctamente las preguntas clínicas rigurosas del seminario musculoesquelético.</p>
+                <p style="font-size:22px; color:#10b981; font-weight:bold; margin:20px 0;">¡TE LLEVAS EL 1.000.000 DE FONASA PUNTOS!</p>
+                <p style="font-size:14px; color:#94a3b8; margin-bottom:25px;">Demostraste dominio clínico supremo en Síndrome de Túnel Carpiano, Manguito Rotador, Quistes, Epicondilitis, Dedo en Gatillo y Criterios de Derivación APS.</p>
+                <button onclick="location.reload()" style="text-align:center; width:100%; font-weight:bold; background-color:#10b981; border:2px solid #fff; color:#fff; border-radius:30px; padding:15px; cursor:pointer;">JUGAR OTRA EDICIÓN 🔄</button>
+            `;
+        }
+    }
+
+    loadCase();
+</script>
+
+</body>
+</html>
